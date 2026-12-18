@@ -1,0 +1,62 @@
+[
+  {
+    "model": "HS-15",
+    "max_lph": 1500,
+    "power_watts": 250,
+    "price": 56000
+  },
+  {
+    "model": "HS-20",
+    "max_lph": 2000,
+    "power_watts": 300,
+    "price": 63000
+  },
+  {
+    "model": "HS-30",
+    "max_lph": 3000,
+    "power_watts": 300,
+    "price": 78400
+  },
+  {
+    "model": "HS-40",
+    "max_lph": 4000,
+    "power_watts": 300,
+    "price": 90200
+  },
+  {
+    "model": "HS-50",
+    "max_lph": 5000,
+    "power_watts": 400,
+    "price": 106500
+  },
+  {
+    "model": "HS-70",
+    "max_lph": 7000,
+    "power_watts": 400,
+    "price": 115000
+  },
+  {
+    "model": "HS-80",
+    "max_lph": 8000,
+    "power_watts": 400,
+    "price": 136000
+  },
+  {
+    "model": "HS-90",
+    "max_lph": 9000,
+    "power_watts": 400,
+    "price": 162000
+  },
+  {
+    "model": "HS-120",
+    "max_lph": 12000,
+    "power_watts": 400,
+    "price": 181000
+  },
+  {
+    "model": "HS-140",
+    "max_lph": 14000,
+    "power_watts": 400,
+    "price": 206600
+  }
+]

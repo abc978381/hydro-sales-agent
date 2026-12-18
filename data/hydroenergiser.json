@@ -1,0 +1,96 @@
+[
+  {
+    "model": "HEC-075US",
+    "pipe_size": 0.75,
+    "flow_rate_lpm": 16,
+    "price": 9500,
+    "application_desc": "BATHROOMS, KITCHENS, UNDERSINK ETC",
+    "categories": ["Residential"]
+  },
+  {
+    "model": "HYDRO-E 50",
+    "pipe_size": 0.5,
+    "flow_rate_lpm": 12,
+    "price": 3000,
+    "application_desc": "GEYSER, TAP, HEALTH FAUCET, SINK TAP, SHOWER HEAD, ALL FITTINGS WITH ½” THREADS",
+    "categories": ["Residential"]
+  },
+  {
+    "model": "HYDRO-E 75",
+    "pipe_size": 0.75,
+    "flow_rate_lpm": 14,
+    "price": 3500,
+    "application_desc": "WASHING MACHINE, DISH WASHER",
+    "categories": ["Residential"]
+  },
+  {
+    "model": "HEC-075H",
+    "pipe_size": 0.75,
+    "flow_rate_lpm": 25,
+    "price": 20000,
+    "application_desc": "HOMES WITH 3/4” PIPING",
+    "categories": ["Residential"]
+  },
+  {
+    "model": "HEC-100",
+    "pipe_size": 1.0,
+    "flow_rate_lpm": 34,
+    "price": 27000,
+    "application_desc": "HOME WITH 1” PIPE",
+    "categories": ["Residential"]
+  },
+  {
+    "model": "HEC-150",
+    "pipe_size": 1.5,
+    "flow_rate_lpm": 70,
+    "price": 32000,
+    "application_desc": "HOME / APARTMENT WITH 1.5” PIPE",
+    "categories": ["Residential", "Commercial"]
+  },
+  {
+    "model": "HEC-200",
+    "pipe_size": 2.0,
+    "flow_rate_lpm": 110,
+    "price": 39000,
+    "application_desc": "ALL PLUMBING WITH 2” PIPING",
+    "categories": ["Agriculture", "Residential", "Commercial"]
+  },
+  {
+    "model": "HEC-250",
+    "pipe_size": 2.5,
+    "flow_rate_lpm": 160,
+    "price": 48000,
+    "application_desc": "APARTMENT / AGRICULTURE WITH 2.5” PIPE",
+    "categories": ["Agriculture", "Residential", "Commercial", "Dairy/Poultry"]
+  },
+  {
+    "model": "HEC-300",
+    "pipe_size": 3.0,
+    "flow_rate_lpm": 300,
+    "price": 57000,
+    "application_desc": "ALL PLUMBING WITH 3” PIPE",
+    "categories": ["Agriculture", "Residential", "Dairy/Poultry", "Commercial"]
+  },
+  {
+    "model": "HEC-400",
+    "pipe_size": 4.0,
+    "flow_rate_lpm": 420,
+    "price": 63000,
+    "application_desc": "ALL PLUMBING WITH 4” PIPE",
+    "categories": ["Agriculture", "Residential", "Dairy/Poultry", "Commercial"]
+  },
+  {
+    "model": "HJF-1",
+    "type": "Accessory",
+    "application_desc": "FITTING BEFORE HYDRO DEVICE - 20\" BAG FILTER",
+    "price": 6000,
+    "max_pipe_size_limit": 1.5
+  },
+  {
+    "model": "HJF-2",
+    "type": "Accessory",
+    "application_desc": "FITTING AFTER HYDRO DEVICE - 20\" SPUN FILTER",
+    "price": 5000,
+    "min_pipe_size_limit": 2.0
+  }
+]
