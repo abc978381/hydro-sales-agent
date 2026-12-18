@@ -1,0 +1,5 @@
+# Data pipeline: only needed to re-extract the CGWB PDF or rebuild the KD-tree index
+-r requirements.txt
+pandas==2.2.1
+pdfplumber==0.11.0
+pytest==8.3.4

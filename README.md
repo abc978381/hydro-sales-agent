@@ -1,124 +1,115 @@
-Here is a production-grade `README.md` that perfectly captures the advanced engineering you just built. It is formatted to immediately signal to recruiters and senior engineers that you understand both AI and traditional backend systems.
+# 💧 Hydro Sales Agent
 
-Create a new file in the root of your project called **`README.md`** and paste this directly into it:
+A conversational sales assistant that sizes **Hydroenergiser** and **Hydro-soft** water treatment systems for homes, farms, dairies and businesses in India, and gives an exact price.
 
-```markdown
-# 💧 Autonomous Hydro Sales Agent
+The LLM is used only for what it's good at: understanding messy natural language and writing a friendly reply. Everything that must be correct (groundwater TDS lookup, product selection and pricing) is plain, deterministic Python, so the agent cannot hallucinate a model or a price.
 
-An intelligent, deterministic AI sales agent for water treatment systems. This project bridges the gap between Large Language Models (LLMs) and strict backend engineering by wrapping a conversational AI around a mathematical, rules-based state machine.
-
-Unlike standard "ChatGPT wrappers," this system prevents LLM hallucinations by forcing the AI to act strictly as an intent-extractor and UI generator. All core logic, hardware sizing, spatial data indexing, and pricing calculations are handled by a deterministic Python backend.
-
-## 🚀 Key Features
-
-* **Semantic Data Extraction:** Utilizes Groq (Llama 3.1) to parse messy, multi-turn natural language into strict Pydantic JSON schemas.
-* **Spatial Fallback Engine:** Implements an $O(\log N)$ **KD-Tree** algorithm using Scikit-learn to mathematically predict missing groundwater Total Dissolved Solids (TDS) based on Indian geographic coordinates (via Nominatim Geocoding).
-* **Deterministic Routing logic:** A hardcoded Python state machine that evaluates pipe size, flow rate (LPH), and TDS thresholds to calculate exact product matches and append dynamic accessories.
-* **Collision Resolution Engine:** Automatically detects when user parameters match multiple products and pauses the mathematical pipeline to ask the user context-aware tie-breaking questions.
-* **Multi-Turn Memory Management:** Maintains session state across API calls to prevent "amnesia loops" and ensure seamless data merging.
-
-## 🛠️ Tech Stack
-
-* **Backend Framework:** FastAPI, Pydantic
-* **Frontend UI:** Streamlit
-* **AI / LLM:** Groq API (`llama-3.1-8b-instant` for extraction, `llama-3.3-70b-versatile` for conversational generation)
-* **Spatial ML & Data:** Scikit-learn (KDTree), Pandas, Geopy (Nominatim)
-* **Database:** Local JSON NoSQL structure
-
-## 📂 Architecture Pipeline
-
-1.  **User Input:** Natural language sent via Streamlit UI.
-2.  **LLM Extraction:** Groq translates chat history into a strict JSON payload.
-3.  **Feature Engineering:** Python derives missing variables (e.g., calculating Liters Per Hour from daily consumption and pump hours).
-4.  **Spatial Indexing:** If TDS is missing, the system geocodes the location and queries the KD-Tree for the nearest neighbor's groundwater data.
-5.  **Deterministic Router:** The payload passes through rigid business logic to select hardware and calculate exact MRP.
-6.  **LLM Generation:** The raw JSON quote is translated back into a polite, human-readable response by Groq.
-
-## Installation & Setup
-
-### 1. Clone the repository
-```bash
-git clone [https://github.com/yourusername/hydro-sales-agent.git](https://github.com/yourusername/hydro-sales-agent.git)
-cd hydro-sales-agent
+## How it works
 
 ```
+User message
+   │
+   ▼
+1. Extract      Groq LLM → strict JSON (location, TDS, pipe size, daily litres, pump hours, use case)
+   │            parsed leniently: "3/4 inch", "25mm", "around 500", "Farm" all understood
+   ▼
+2. Derive       flow rate (LPH) = daily litres ÷ pump hours
+   ▼
+3. TDS          user-provided, or geocode the location (Nominatim) and query a hand-written
+   │            KD-tree over ~15,000 CGWB groundwater samples for the nearest reading
+   ▼
+4. Route        TDS ≤ 650 ppm → Hydroenergiser by pipe size (+ filter accessory)
+   │            TDS > 650 ppm → Hydro-soft by flow rate (smallest unit that fits)
+   │            several models fit → ask the user; the choice is taken only from the user's own words
+   ▼
+5. Reply        Groq LLM turns the deterministic result into a short reply;
+                the UI renders options and the quote as cards from the same data
+```
 
-### 2. Create a Virtual Environment
+## Tech stack
+
+- **Backend:** FastAPI, Pydantic
+- **LLM:** Groq (`openai/gpt-oss-20b` for extraction, `openai/gpt-oss-120b` for replies; both configurable)
+- **Spatial:** custom KD-tree (`core/kdtree.py`), geopy / Nominatim geocoding
+- **Frontend:** dependency-free HTML/CSS/JS served by FastAPI: chat, use-case starters, a live "water profile" panel with a TDS gauge, clickable product options and quote cards
+- **Data:** CGWB groundwater quality PDF → CSV → pickled KD-tree; product catalogue in JSON
+
+## Run locally
 
 ```bash
 python -m venv venv
-source venv/bin/activate  # On Windows use: venv\Scripts\activate
+venv\Scripts\activate            # macOS/Linux: source venv/bin/activate
+pip install -r requirements.txt
 
-```
+copy .env.example .env           # macOS/Linux: cp .env.example .env
+# then put your key from https://console.groq.com/keys into .env
 
-### 3. Install Dependencies
-
-```bash
-pip install fastapi uvicorn pydantic groq pandas scikit-learn geopy joblib streamlit requests httpx==0.27.2
-
-```
-
-### 4. Environment Variables
-
-Create a `.env` file in the root directory and add your Groq API key:
-
-```ini
-GROQ_API_KEY=your_api_key_here
-
-```
-
-### 5. Build the Spatial Index
-
-Before running the server, build the KD-Tree model from the raw groundwater data:
-
-```bash
-python spatial_engine/build_index.py
-
-```
-
-## 🏃‍♂️ Running the Application
-
-This system utilizes a decoupled frontend and backend. You must run both simultaneously in separate terminal windows.
-
-**Terminal 1: Start the FastAPI Backend**
-
-```bash
 uvicorn api.main:app --reload
-
 ```
 
-*The API will be available at `http://127.0.0.1:8000` (Visit `/docs` for the Swagger UI).*
+Open http://127.0.0.1:8000. The API docs are at `/docs`, and `/health` is a health check.
 
-**Terminal 2: Start the Streamlit Frontend**
+### Tests
 
 ```bash
-streamlit run frontend/app.py
-
+pip install -r requirements-dev.txt
+python -m pytest tests
 ```
 
-*The UI will automatically open in your browser at `http://localhost:8501`.*
+The tests stub out Groq and the geocoder, so they need no API key or network.
 
-## Project Structure
+## Deploy (Docker, single service)
+
+The frontend and API ship together as one container, so there's one URL and no CORS setup.
+
+```bash
+docker build -t hydro-agent .
+docker run -p 8000:8000 -e GROQ_API_KEY=your_key hydro-agent
+```
+
+This works as-is on **Render**, **Railway**, **Fly.io**, **Google Cloud Run** or **Hugging Face Spaces (Docker)**. Point the service at this repo's `Dockerfile` and set the `GROQ_API_KEY` secret. The container listens on `$PORT` (default 8000).
+
+### Configuration
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `GROQ_API_KEY` | (required) | Groq API key |
+| `EXTRACTION_MODEL` | `openai/gpt-oss-20b` | Model for JSON extraction |
+| `RESPONSE_MODEL` | `openai/gpt-oss-120b` | Model for customer replies |
+| `RATE_LIMIT_PER_MINUTE` | `15` | Chat requests per client IP per minute |
+| `NOMINATIM_USER_AGENT` | `hydro-sales-agent/1.0` | Identify your app (ideally with a contact) per Nominatim policy |
+| `MAX_SAMPLE_DISTANCE_DEG` | `1.0` | Max distance (≈111 km/degree) to trust the nearest groundwater sample |
+| `ALLOWED_ORIGINS` | (empty) | Comma-separated origins, only if a frontend is hosted elsewhere |
+
+Groq retires models from time to time. On startup the server logs an error if a configured model is no longer available, and you can switch models with the env vars above without changing code.
+
+### Production notes
+
+- **Groq limits:** each chat turn makes 2 or 3 LLM calls. The free tier suits demos; use a paid tier for real traffic.
+- **Geocoding:** the public Nominatim server allows about 1 request per second, and the app throttles and caches to match. For heavier traffic, switch to a paid geocoder.
+- **Rate limiting** is in-memory per instance. Behind multiple instances, move it to Redis or the platform's edge.
+
+## Rebuilding the data
+
+```bash
+pip install -r requirements-dev.txt
+python scripts/pdf_extractor.py          # data/raw/cgwb_data.pdf → data/processed/clean_groundwater_data.csv
+python spatial_engine/build_index.py     # CSV → spatial_engine/groundwater_index.pkl
+```
+
+## Project structure
 
 ```text
-hydro-sales-agent/
-├── api/
-│   └── main.py                 # FastAPI server and LLM Agent controllers
-├── core/
-│   ├── feature_engine.py       # Derives mathematical variables (e.g., LPH)
-│   ├── router.py               # Deterministic business logic & pricing
-│   ├── schemas.py              # Pydantic data validation models
-│   └── tools.py                # Geocoding and KD-Tree query tools
-├── data/
-│   ├── hydroenergiser.json     # Low-TDS product database
-│   └── hydrosoft.json          # High-TDS product database
-│   └── processed/              # Cleaned CGWB spatial data
-├── frontend/
-│   └── app.py                  # Streamlit chat interface
-├── spatial_engine/
-│   └── build_index.py          # Script to serialize the Scikit-learn KDTree
-├── .env                        # Environment variables (Git-ignored)
-└── README.md
-
+api/main.py                 FastAPI app: extraction → TDS → routing → reply; rate limiting; serves frontend
+core/schemas.py             Lenient Pydantic profile (parses fractions, mm, "around 500", use-case synonyms)
+core/feature_engine.py      Derives flow rate, normalises names
+core/router.py              Deterministic product selection & pricing
+core/tools.py               Cached/throttled geocoding, KD-tree TDS lookup
+core/kdtree.py              Hand-written 2-D KD-tree
+frontend/                   index.html, styles.css, app.js
+data/                       Product catalogue JSON, CGWB source PDF and processed CSV
+spatial_engine/             Index build script and pickled KD-tree
+scripts/pdf_extractor.py    CGWB PDF → CSV
+tests/                      Offline test suite
+Dockerfile                  Single-container deployment
 ```
-

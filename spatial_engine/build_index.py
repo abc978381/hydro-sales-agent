@@ -29,7 +29,7 @@ def build_spatial_index(csv_path: str, output_model_path: str):
     print(f"\nSuccess! Custom KD-Tree saved to {output_model_path}")
 
 if __name__ == "__main__":
-    os.makedirs("spatial_engine", exist_ok=True)
-    csv_path = "data/processed/clean_groundwater_data.csv"
-    output_path = "spatial_engine/groundwater_index.pkl"
+    root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    csv_path = os.path.join(root, "data", "processed", "clean_groundwater_data.csv")
+    output_path = os.path.join(root, "spatial_engine", "groundwater_index.pkl")
     build_spatial_index(csv_path, output_path)

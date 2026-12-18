@@ -42,7 +42,8 @@ def extract_and_clean_cgwb(pdf_path: str, output_csv: str):
         print("Available columns in the extracted data:", df.columns.tolist())
 
 if __name__ == "__main__":
-    os.makedirs("data/processed", exist_ok=True)
-    input_pdf = "data/raw/cgwb_data.pdf"
-    output_csv = "data/processed/clean_groundwater_data.csv"
+    root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    os.makedirs(os.path.join(root, "data", "processed"), exist_ok=True)
+    input_pdf = os.path.join(root, "data", "raw", "cgwb_data.pdf")
+    output_csv = os.path.join(root, "data", "processed", "clean_groundwater_data.csv")
     extract_and_clean_cgwb(input_pdf, output_csv)

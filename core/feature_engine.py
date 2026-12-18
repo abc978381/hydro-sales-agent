@@ -1,34 +1,29 @@
+import logging
+
 from core.schemas import CustomerProfile
 
+logger = logging.getLogger(__name__)
+
+
 def derive_features(profile: CustomerProfile) -> dict:
-    print("Running feature engineering pipeline...")
-    features = profile.model_dump()
+    """Derive variables the router needs (e.g. flow rate) and normalise text fields."""
+    features = profile.model_dump(mode="json")
 
-    if features.get('flow_rate') is None:
-        daily_req = features.get('daily_consumption')
-        hours = features.get('pumping_hours')
+    if features.get("flow_rate") is None:
+        daily_req = features.get("daily_consumption")
+        hours = features.get("pumping_hours")
         if daily_req and hours and hours > 0:
-            features['flow_rate'] = int(daily_req / hours)
-            print(f"Derived Flow Rate: {features['flow_rate']} LPH")
-        else:
-            features['flow_rate'] = None 
-            print("Insufficient data to derive Flow Rate.")
+            features["flow_rate"] = int(round(daily_req / hours))
+            logger.info("Derived flow rate: %s LPH", features["flow_rate"])
 
-    if features.get('city_or_village'):
-        features['city_or_village'] = features['city_or_village'].strip().title()
-        
-    if features.get('state'):
-        features['state'] = features['state'].strip().title()
+    for key in ("location_or_village", "district_or_city", "state"):
+        if features.get(key):
+            features[key] = features[key].strip().title()
+
     return features
 
+
 if __name__ == "__main__":
-    mock_llm_output = CustomerProfile(
-        city_or_village="Rampur",
-        state="Maharashtra",
-        daily_consumption=6000,
-        pumping_hours=3
-    )
-    
-    final_features = derive_features(mock_llm_output)
-    print("\nFinal derived features ready for routing:")
-    print(final_features)
+    logging.basicConfig(level=logging.INFO)
+    mock = CustomerProfile(district_or_city="palghar", state="maharashtra", daily_consumption=6000, pumping_hours=2.5)
+    print(derive_features(mock))

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Hydro Water Advisor · Find the right water treatment system</title>
+  <meta name="description" content="Chat with our water advisor to size a Hydroenergiser or Hydro-soft system for your home, farm, dairy or business, with groundwater TDS estimated from your location." />
+  <meta name="theme-color" content="#0b2a45" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 3C16 3 6 14.5 6 20.5a10 10 0 0 0 20 0C26 14.5 16 3 16 3z' fill='%230ea5b7'/></svg>" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-drop" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C16 3 6 14.5 6 20.5a10 10 0 0 0 20 0C26 14.5 16 3 16 3z"/><path class="shine" d="M11.5 20.5a4.5 4.5 0 0 0 4.5 4.5" /></svg>
+      <div>
+        <div class="brand-name">Hydro Water Advisor</div>
+        <div class="brand-tag">Hydroenergiser &amp; Hydro-soft sizing</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="ghost-btn profile-toggle" id="profileToggle" aria-controls="profilePanel" aria-expanded="false">
+        <span class="dot" id="profileDot"></span> Your water profile
+      </button>
+      <button class="ghost-btn" id="resetBtn" title="Start a new consultation">New chat</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ======================= Chat ======================= -->
+    <section class="chat" aria-label="Conversation">
+      <div class="messages" id="messages" aria-live="polite">
+        <div class="welcome" id="welcome">
+          <h1>What do you need clean, scale-free water for?</h1>
+          <p>Tell me where you are and how you use water. I'll check the groundwater hardness (TDS) in your area and size the right system, with an exact price.</p>
+          <div class="usecase-grid">
+            <button class="usecase" data-prompt="I need a system for my home. ">
+              <span class="usecase-icon" aria-hidden="true">🏠</span>
+              <span class="usecase-title">Home</span>
+              <span class="usecase-sub">Kitchen, bathrooms, geyser, whole house</span>
+            </button>
+            <button class="usecase" data-prompt="I need a system for my farm / irrigation. ">
+              <span class="usecase-icon" aria-hidden="true">🌾</span>
+              <span class="usecase-title">Farm &amp; irrigation</span>
+              <span class="usecase-sub">Drip lines, borewell, crop fields</span>
+            </button>
+            <button class="usecase" data-prompt="I need a system for my dairy / poultry farm. ">
+              <span class="usecase-icon" aria-hidden="true">🐄</span>
+              <span class="usecase-title">Dairy &amp; poultry</span>
+              <span class="usecase-sub">Cattle and bird drinking water</span>
+            </button>
+            <button class="usecase" data-prompt="I need a system for my business. ">
+              <span class="usecase-icon" aria-hidden="true">🏢</span>
+              <span class="usecase-title">Commercial</span>
+              <span class="usecase-sub">Hotels, offices, apartments</span>
+            </button>
+          </div>
+          <div class="examples">
+            <span class="examples-label">Or try:</span>
+            <button class="chip" data-send="I have a farm in Palghar, Maharashtra with a 2-inch pipe.">Farm in Palghar, 2" pipe</button>
+            <button class="chip" data-send="My home in Jaipur, Rajasthan uses about 3000 litres a day and the pump runs 2 hours.">Home in Jaipur, 3000 L/day</button>
+            <button class="chip" data-send="My water TDS is 400 ppm and my main pipe is 3/4 inch.">I know my TDS: 400 ppm</button>
+          </div>
+        </div>
+      </div>
+
+      <form class="composer" id="composer" autocomplete="off">
+        <textarea id="input" rows="1" maxlength="2000" placeholder="e.g. Dairy farm in Anand, Gujarat, 1.5 inch pipe…" aria-label="Message"></textarea>
+        <button type="submit" id="sendBtn" aria-label="Send">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg>
+        </button>
+      </form>
+      <p class="disclaimer">TDS estimates come from the nearest Central Ground Water Board (CGWB) sample. Prices are MRP in INR.</p>
+    </section>
+
+    <!-- ======================= Profile panel ======================= -->
+    <aside class="panel" id="profilePanel" aria-label="Your water profile">
+      <div class="panel-head">
+        <h2>Your water profile</h2>
+        <button class="icon-btn panel-close" id="panelClose" aria-label="Close profile">✕</button>
+      </div>
+
+      <div class="card tds-card">
+        <div class="field-label">Water hardness (TDS) <span class="tag" data-missing="tds">needed</span></div>
+        <div class="tds-value"><span id="tdsValue">—</span><small> ppm</small></div>
+        <div class="tds-source" id="tdsSource">Share your location or a TDS reading</div>
+        <div class="gauge" aria-hidden="true">
+          <div class="gauge-bar"></div>
+          <div class="gauge-threshold" id="gaugeThreshold"><span>650</span></div>
+          <div class="gauge-marker" id="gaugeMarker" hidden></div>
+        </div>
+        <div class="gauge-legend"><span>Hydroenergiser zone</span><span>Hydro-soft zone</span></div>
+      </div>
+
+      <dl class="card fields">
+        <div class="field" data-field="location">
+          <dt>Location <span class="tag" data-missing="location">needed</span></dt>
+          <dd id="fLocation">—</dd>
+        </div>
+        <div class="field" data-field="use_case">
+          <dt>Use</dt>
+          <dd id="fUseCase">—</dd>
+        </div>
+        <div class="field" data-field="pipe_size">
+          <dt>Main pipe <span class="tag" data-missing="pipe_size">needed</span></dt>
+          <dd id="fPipe">—</dd>
+        </div>
+        <div class="field" data-field="daily_consumption">
+          <dt>Daily use <span class="tag" data-missing="daily_consumption">needed</span></dt>
+          <dd id="fDaily">—</dd>
+        </div>
+        <div class="field" data-field="pumping_hours">
+          <dt>Pump runs <span class="tag" data-missing="pumping_hours">needed</span></dt>
+          <dd id="fHours">—</dd>
+        </div>
+        <div class="field" data-field="flow_rate">
+          <dt>Flow rate</dt>
+          <dd id="fFlow">—</dd>
+        </div>
+      </dl>
+
+      <div class="card recommendation" id="recCard" hidden>
+        <div class="field-label">Recommended system</div>
+        <div id="recBody"></div>
+      </div>
+
+      <div class="card how" id="howCard">
+        <div class="field-label">How sizing works</div>
+        <ol>
+          <li><b>TDS ≤ 650 ppm</b> → Hydroenergiser, matched to your <b>pipe size</b>.</li>
+          <li><b>TDS &gt; 650 ppm</b> → Hydro-soft, matched to your <b>flow rate</b> (daily litres ÷ pump hours).</li>
+          <li>Prices are calculated from our catalogue, never by the AI.</li>
+        </ol>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+  </main>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
