@@ -30,6 +30,8 @@ _USE_CASE_KEYWORDS: list[tuple[tuple[str, ...], UseCaseCategory]] = [
 # Common metric (DN) pipe sizes in mm -> nominal inches.
 _MM_TO_INCH = {15: 0.5, 20: 0.75, 25: 1.0, 32: 1.25, 40: 1.5, 50: 2.0, 65: 2.5, 75: 3.0, 80: 3.0, 90: 3.0, 100: 4.0, 110: 4.0}
 
+_NOMINAL_INCHES = sorted(set(_MM_TO_INCH.values()))
+
 _NUMBER_RE = re.compile(r"-?\d+(?:\.\d+)?")
 
 
@@ -76,7 +78,13 @@ def parse_pipe_size(value: Any) -> Optional[float]:
     # Bare numbers >= 12 are almost certainly millimetres.
     if size >= 12:
         return _MM_TO_INCH.get(int(round(size)))
-    return round(size, 3) if size > 0 else None
+    if size <= 0:
+        return None
+    # Snap exact metric conversions to the nominal size (50 mm -> 1.97" -> 2").
+    nearest = min(_NOMINAL_INCHES, key=lambda n: abs(n - size))
+    if abs(nearest - size) / nearest <= 0.07:
+        return nearest
+    return round(size, 3)
 
 
 def parse_use_case(value: Any) -> Optional[UseCaseCategory]:

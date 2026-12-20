@@ -19,6 +19,7 @@ from core.tools import get_nearest_tds  # noqa: E402
 @pytest.mark.parametrize("raw,expected", [
     (2, 2.0), ("2", 2.0), ("2 inch", 2.0), ("3/4", 0.75), ('3/4"', 0.75), ("1 1/2", 1.5),
     ("1-1/2 inch", 1.5), ("1.5in", 1.5), ("25mm", 1.0), (50, 2.0), ("abc", None), (None, None), (0, None),
+    (1.97, 2.0), (0.79, 0.75), (3.15, 3.0), (1.25, 1.25), (1.1, 1.1),  # metric conversions snap; odd sizes don't
 ])
 def test_pipe_size_parsing(raw, expected):
     assert parse_pipe_size(raw) == expected

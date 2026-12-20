@@ -116,7 +116,8 @@ Output ONLY a JSON object with exactly these keys:
 - district_or_city (string)
 - state (string: Indian state)
 - tds (number: water TDS in ppm, only if the user states it)
-- pipe_size (number in inches; convert fractions, e.g. "3/4 inch" -> 0.75, "1 1/2" -> 1.5)
+- pipe_size (number in inches; convert fractions, e.g. "3/4 inch" -> 0.75, "1 1/2" -> 1.5.
+  If the user gave millimetres, output a string with the unit instead, e.g. "50mm")
 - daily_consumption (number: litres per day)
 - pumping_hours (number: hours per day the pump runs)
 - use_case (one of "Residential", "Agriculture", "Dairy/Poultry", "Commercial")
@@ -236,7 +237,8 @@ def generate_reply(result: Dict[str, Any], tds: int, tds_source: str, latest_use
         tds=tds,
         tds_source="provided by the customer" if tds_source == "user" else "estimated from the nearest government (CGWB) groundwater sample",
         threshold=HYDROENERGISER_MAX_TDS,
-        backend=json.dumps(result, ensure_ascii=False),
+        # Suggestions are rendered as buttons by the UI; keep them out of the prose.
+        backend=json.dumps({k: v for k, v in result.items() if k != "suggestions"}, ensure_ascii=False),
         flow_note=f" and the required flow rate is {flow} LPH" if flow else "",
     )
     response = client.chat.completions.create(
@@ -259,6 +261,20 @@ def _reply(message: str, profile: Dict[str, Any], backend: Optional[Dict[str, An
 @app.get("/health")
 def health():
     return {"status": "ok", "llm_configured": client is not None}
+
+
+@app.get("/__ip", include_in_schema=False)
+def debug_ip(request: Request):
+    # TEMPORARY: shows the caller only their own proxy headers, to configure client_ip(). Remove after.
+    h = request.headers
+    return {
+        "cf_connecting_ip": h.get("cf-connecting-ip"),
+        "true_client_ip": h.get("true-client-ip"),
+        "x_forwarded_for": h.get("x-forwarded-for"),
+        "x_real_ip": h.get("x-real-ip"),
+        "client_host": request.client.host if request.client else None,
+        "computed": client_ip(request),
+    }
 
 
 @app.post("/chat")
