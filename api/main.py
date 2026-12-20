@@ -99,10 +99,16 @@ class RateLimiter:
 rate_limiter = RateLimiter(RATE_LIMIT_PER_MINUTE)
 
 
+# Header set by the edge proxy that clients cannot forge. Render sits behind Cloudflare,
+# which overwrites CF-Connecting-IP. X-Forwarded-For is NOT used: clients can prepend
+# fake entries to it and dodge the rate limit. On other hosts set e.g. "fly-client-ip".
+CLIENT_IP_HEADER = os.environ.get("CLIENT_IP_HEADER", "cf-connecting-ip").lower()
+
+
 def client_ip(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
+    trusted = request.headers.get(CLIENT_IP_HEADER) if CLIENT_IP_HEADER else None
+    if trusted:
+        return trusted.strip()
     return request.client.host if request.client else "unknown"
 
 
@@ -261,20 +267,6 @@ def _reply(message: str, profile: Dict[str, Any], backend: Optional[Dict[str, An
 @app.get("/health")
 def health():
     return {"status": "ok", "llm_configured": client is not None}
-
-
-@app.get("/__ip", include_in_schema=False)
-def debug_ip(request: Request):
-    # TEMPORARY: shows the caller only their own proxy headers, to configure client_ip(). Remove after.
-    h = request.headers
-    return {
-        "cf_connecting_ip": h.get("cf-connecting-ip"),
-        "true_client_ip": h.get("true-client-ip"),
-        "x_forwarded_for": h.get("x-forwarded-for"),
-        "x_real_ip": h.get("x-real-ip"),
-        "client_host": request.client.host if request.client else None,
-        "computed": client_ip(request),
-    }
 
 
 @app.post("/chat")

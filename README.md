@@ -81,6 +81,7 @@ The same image also works on **Railway**, **Fly.io**, **Google Cloud Run** or **
 | `RATE_LIMIT_PER_MINUTE` | `15` | Chat requests per client IP per minute |
 | `NOMINATIM_USER_AGENT` | `hydro-sales-agent/1.0` | Identify your app (ideally with a contact) per Nominatim policy |
 | `MAX_SAMPLE_DISTANCE_DEG` | `1.0` | Max distance (≈111 km/degree) to trust the nearest groundwater sample |
+| `CLIENT_IP_HEADER` | `cf-connecting-ip` | Proxy header holding the real client IP, used for rate limiting (Render is behind Cloudflare). `X-Forwarded-For` is deliberately not trusted |
 | `ALLOWED_ORIGINS` | (empty) | Comma-separated origins, only if a frontend is hosted elsewhere |
 
 Groq retires models from time to time. On startup the server logs an error if a configured model is no longer available, and you can switch models with the env vars above without changing code.

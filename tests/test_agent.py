@@ -227,6 +227,17 @@ def test_validation_and_rate_limit(fake, http, monkeypatch):
     assert _chat(http, "hello").status_code == 429
 
 
+def test_rate_limit_cannot_be_dodged_with_forwarded_for(fake, http, monkeypatch):
+    monkeypatch.setattr(main, "rate_limiter", main.RateLimiter(1))
+    body = {"messages": [{"role": "assistant", "content": "x"}]}  # rejected before any LLM call
+    cf = {"CF-Connecting-IP": "198.51.100.1"}
+    assert http.post("/chat", json=body, headers=cf).status_code == 422
+    spoof = {**cf, "X-Forwarded-For": "203.0.113.9"}
+    assert http.post("/chat", json=body, headers=spoof).status_code == 429  # same real client
+    other = {"CF-Connecting-IP": "198.51.100.2"}
+    assert http.post("/chat", json=body, headers=other).status_code == 422  # different client
+
+
 def test_internal_errors_are_not_leaked(fake, http, monkeypatch):
     def boom(*_a, **_k):
         raise RuntimeError("secret internal detail")

@@ -20,4 +20,4 @@ USER appuser
 
 EXPOSE 8000
 # Most hosts (Render, Railway, Fly, HF Spaces) inject $PORT.
-CMD ["sh", "-c", "uvicorn api.main:app --host 0.0.0.0 --port ${PORT} --proxy-headers --forwarded-allow-ips='*'"]
+CMD ["sh", "-c", "uvicorn api.main:app --host 0.0.0.0 --port ${PORT}"]
