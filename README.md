@@ -67,7 +67,9 @@ docker build -t hydro-agent .
 docker run -p 8000:8000 -e GROQ_API_KEY=your_key hydro-agent
 ```
 
-This works as-is on **Render**, **Railway**, **Fly.io**, **Google Cloud Run** or **Hugging Face Spaces (Docker)**. Point the service at this repo's `Dockerfile` and set the `GROQ_API_KEY` secret. The container listens on `$PORT` (default 8000).
+**Render (one click):** the repo includes a `render.yaml` blueprint. In the Render dashboard, choose **New → Blueprint**, select this repo and branch, and enter `GROQ_API_KEY` when prompted. The free plan sleeps after about 15 minutes idle, so the first request after that takes around a minute.
+
+The same image also works on **Railway**, **Fly.io**, **Google Cloud Run** or **Hugging Face Spaces (Docker)**. Point the service at this repo's `Dockerfile` and set the `GROQ_API_KEY` secret. The container listens on `$PORT` (default 8000).
 
 ### Configuration
 

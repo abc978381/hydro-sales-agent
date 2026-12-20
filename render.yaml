@@ -1,0 +1,18 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Dashboard -> New -> Blueprint -> pick this repo and branch. You'll be asked for GROQ_API_KEY.
+services:
+  - type: web
+    name: hydro-sales-agent
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "15"
+      - key: NOMINATIM_USER_AGENT
+        value: hydro-sales-agent/1.0
