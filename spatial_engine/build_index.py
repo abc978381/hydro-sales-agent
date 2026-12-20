@@ -14,7 +14,8 @@ def build_spatial_index(csv_path: str, output_model_path: str):
     # Convert to a list of tuples: [ ((lat, lon), tds), ... ]
     data_list = []
     for _, row in df.iterrows():
-        point = (row['Latitude'], row['Longitude'])
+        # Plain Python floats: numpy scalars would make the pickle require numpy at runtime.
+        point = (float(row['Latitude']), float(row['Longitude']))
         tds = int(row['TDS_Calculated'])
         data_list.append((point, tds))
 

@@ -64,13 +64,26 @@ def fetch_coordinates(location: Optional[str], district: str, state: str) -> Tup
         return None, None
 
 
+class _IndexUnpickler(pickle.Unpickler):
+    """Only allow the KD-tree classes: no third-party types (e.g. numpy) and no arbitrary code."""
+
+    ALLOWED = {("core.kdtree", "CustomKDTree"), ("core.kdtree", "Node")}
+
+    def find_class(self, module, name):
+        if (module, name) not in self.ALLOWED:
+            raise pickle.UnpicklingError(
+                f"Spatial index references {module}.{name}; rebuild it with spatial_engine/build_index.py"
+            )
+        return super().find_class(module, name)
+
+
 @lru_cache(maxsize=1)
 def load_index():
     if not INDEX_PATH.exists():
         raise FileNotFoundError(f"Spatial index not found at {INDEX_PATH}. Run spatial_engine/build_index.py first.")
     logger.info("Loading groundwater KD-tree from %s", INDEX_PATH)
     with open(INDEX_PATH, "rb") as f:
-        return pickle.load(f)
+        return _IndexUnpickler(f).load()
 
 
 def get_nearest_tds(lat: float, lon: float) -> Optional[int]:

@@ -89,6 +89,21 @@ def test_inr_formatting():
     assert main.format_inr(12345678) == "₹1,23,45,678"
 
 
+def test_index_pickle_needs_no_third_party_modules():
+    """The deployed image has no numpy/pandas: the pickle may only reference our own classes."""
+    import io
+    import pickle
+    from collections import OrderedDict
+
+    from core.tools import INDEX_PATH, _IndexUnpickler
+
+    tree = _IndexUnpickler(io.BytesIO(INDEX_PATH.read_bytes())).load()  # raises on any foreign class
+    assert type(tree.root.point[0]) is float and type(tree.root.tds_value) is int
+
+    with pytest.raises(pickle.UnpicklingError, match="rebuild"):
+        _IndexUnpickler(io.BytesIO(pickle.dumps(OrderedDict()))).load()
+
+
 def test_nearest_tds_uses_index_and_rejects_far_points():
     assert isinstance(get_nearest_tds(19.70, 72.76), int)  # Palghar
     assert get_nearest_tds(0.0, 0.0) is None  # middle of the ocean
